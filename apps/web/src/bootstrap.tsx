@@ -7,11 +7,13 @@ import { AppProviders } from "@infinite-canvas/workbench/components/layout/app-p
 
 import { initAnalytics } from "@/lib/analytics";
 import { router } from "./router";
+import { initSub2APIBridge } from "./sub2api-bridge";
 
 import { NavigationContext } from "@infinite-canvas/workbench/constant/navigation-tools";
 import { navigationTools } from "./navigation";
 
 initAnalytics();
+initSub2APIBridge();
 document.body.style.fontFamily = '"SF Pro Display","SF Pro Text","PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif';
 
 createRoot(document.getElementById("root")!).render(
