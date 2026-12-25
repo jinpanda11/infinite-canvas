@@ -24,3 +24,4 @@ function read(key: keyof RuntimeConfig, buildTime: string | undefined, fallback 
 
 export const ANALYTICS_GA4_ID = read("ANALYTICS_GA4_ID", import.meta.env.VITE_ANALYTICS_GA4_ID);
 export const ANALYTICS_BAIDU_ID = read("ANALYTICS_BAIDU_ID", import.meta.env.VITE_ANALYTICS_BAIDU_ID);
+export const SUB2API_PARENT_ORIGIN = read("SUB2API_PARENT_ORIGIN", import.meta.env.VITE_SUB2API_PARENT_ORIGIN, "https://xiaoqie.xyz");

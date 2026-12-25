@@ -9,4 +9,8 @@ export type RuntimeConfig = {
      * 百度统计站点 ID。
      */
     ANALYTICS_BAIDU_ID?: string;
+    /**
+     * Sub2API parent origin allowed to configure this canvas via postMessage.
+     */
+    SUB2API_PARENT_ORIGIN?: string;
 };
