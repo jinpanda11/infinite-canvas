@@ -63,7 +63,7 @@ export const defaultConfig: AiConfig = {
     channelMode: "local",
     baseUrl: OPENAI_BASE_URL,
     apiKey: "",
-    channels: [{ id: "default", name: "默认渠道", baseUrl: "", groups: [] }],
+    channels: [],
     model: "",
     imageModel: "",
     videoModel: "",
@@ -289,7 +289,12 @@ export const channelWrites = createSettingsWriter(async (value: ModelChannel[]) 
 export async function loadChannelConfig() {
     const saved = await channels.load();
     const initial = saved === null ? await channels.save(defaultConfig.channels) : saved;
-    useConfigStore.setState((state) => ({ config: withChannels(state.config, initial.map(createModelChannel)) }));
+    // Drop the legacy untouched placeholder channel from older builds; the
+    // Sub2API bridge removes its own auto-managed channel when reconfiguring.
+    const normalized = initial
+        .map(createModelChannel)
+        .filter((channel) => !(channel.id === "default" && !channel.baseUrl.trim() && channel.groups.length === 0));
+    useConfigStore.setState((state) => ({ config: withChannels(state.config, normalized) }));
     void importChannelFromUrl();
 }
 
