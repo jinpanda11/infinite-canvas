@@ -5,6 +5,7 @@ import { PluginError } from "@infinite-canvas/shared/plugins";
 import { storage } from "@workbench/services/storage/runtime";
 import { nanoid } from "nanoid";
 import { getThumbnailDimensions } from "@workbench/lib/image-thumbnail";
+import { dataUrlToBlob } from "@workbench/lib/data-url";
 
 
 export type UploadedFile = { url?: string; storageKey?: string; bytes: number; mimeType: string; width?: number; height?: number; durationMs?: number };
@@ -55,6 +56,10 @@ export async function readMediaBlob(storageKey: string | undefined, url: string 
             return blob;
         }
         if (!url) throw new PluginError("PLUGIN_NOT_FOUND");
+        if (/^data:/i.test(url)) {
+            signal?.throwIfAborted();
+            return dataUrlToBlob(url);
+        }
         const response = await fetch(network.url(url), { signal });
         signal?.throwIfAborted();
         if (!response.ok) throw new PluginError("PLUGIN_OPERATION_FAILED");
