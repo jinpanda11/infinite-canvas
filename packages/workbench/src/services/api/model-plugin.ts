@@ -5,6 +5,7 @@ import { assertCallScript, toModelError } from "@infinite-canvas/model-runtime/e
 import { createCallScriptSource } from "@infinite-canvas/model-runtime/call-scripts/template";
 import { useCallScriptStore } from "@workbench/stores/use-call-script-store";
 import { normalizeLocalProxyUrl, useConfigStore } from "@workbench/stores/use-config-store";
+import { dataUrlToBlob } from "@workbench/lib/data-url";
 
 import type { ModelCapability } from "@infinite-canvas/shared/models";
 import type { ModelCall, ModelExecutionConfig } from "@infinite-canvas/shared/model-execution";
@@ -58,6 +59,10 @@ export function createBrowserScriptHost(signal?: AbortSignal): ScriptHost {
     const toBlob = async (source: string | Blob) => {
         if (source instanceof Blob) return source;
         try {
+            if (/^data:/i.test(source)) {
+                signal?.throwIfAborted();
+                return dataUrlToBlob(source);
+            }
             const response = await fetch(network.url(source), { signal });
             if (!response.ok) throw new Error("Media request failed", { cause: response });
             return await response.blob();

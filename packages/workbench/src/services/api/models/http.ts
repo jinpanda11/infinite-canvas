@@ -3,6 +3,7 @@ import { assertModelTaskTarget, modelAssetUrl, modelErrorMessages, ModelExecutio
 import type { ModelCall, ModelTextEvent } from "@infinite-canvas/shared/model-execution";
 import { storage } from "@workbench/services/storage/runtime";
 import { storedAssetFromUrl } from "@workbench/lib/media-source";
+import { dataUrlToBlob } from "@workbench/lib/data-url";
 import { channelWrites } from "@workbench/stores/use-config-store";
 import { workspaceConfigWrites } from "@workbench/stores/use-workspace-config-store";
 import { callScriptsSaved } from "@workbench/stores/use-call-script-store";
@@ -232,7 +233,18 @@ export function createHttpModels(): ModelAdapter {
         const saved = storedAssetFromUrl(input.url);
         if (saved) return saved;
         if (/^https?:/.test(input.url)) return { url: input.url };
-        if (!/^(blob:|data:)/.test(input.url)) throw new ModelExecutionError("MODEL_REFERENCE_MISSING");
+        if (/^data:/i.test(input.url)) {
+            try {
+                const key = `reference:${crypto.randomUUID()}`;
+                await storage[collection].setItem(key, dataUrlToBlob(input.url));
+                signal?.throwIfAborted();
+                return { collection, key };
+            } catch {
+                signal?.throwIfAborted();
+                throw new ModelExecutionError("MODEL_REFERENCE_MISSING");
+            }
+        }
+        if (!/^blob:/i.test(input.url)) throw new ModelExecutionError("MODEL_REFERENCE_MISSING");
         try {
             const response = await fetch(input.url, { signal });
             if (!response.ok) throw new ModelExecutionError("MODEL_REFERENCE_MISSING");

@@ -1,5 +1,6 @@
 import { network } from "@workbench/services/network/runtime";
 import { storedAssetFromUrl } from "@workbench/lib/media-source";
+import { dataUrlToBlob } from "@workbench/lib/data-url";
 import { storage } from "@workbench/services/storage/runtime";
 import { PluginError } from "@infinite-canvas/shared/plugins";
 import { nanoid } from "nanoid";
@@ -92,6 +93,10 @@ export async function imageBlobDimensions(blob: Blob, signal?: AbortSignal) {
 }
 
 export async function fetchImageBlob(url: string, options?: ImageReadOptions) {
+    if (/^data:/i.test(url)) {
+        throwIfAborted(options?.signal);
+        return dataUrlToBlob(url);
+    }
     const controller = new AbortController();
     let timedOut = false;
     const abort = () => controller.abort();

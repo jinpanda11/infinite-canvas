@@ -126,9 +126,14 @@ async function handleConfigure(data: BridgeMessage) {
         groups: [nextGroup, ...otherGroups],
     };
     const allChannels = useConfigStore.getState().config.channels;
-    const nextChannels = allChannels.some((channel) => channel.id === SUB2API_CHANNEL_ID)
-        ? allChannels.map((channel) => (channel.id === SUB2API_CHANNEL_ID ? nextChannel : channel))
-        : [...allChannels, nextChannel];
+    // The canvas used to seed an empty "默认渠道" placeholder. In Sub2API-hosted
+    // mode the bridge owns the channel configuration, so drop that placeholder
+    // and keep only the auto-configured Sub2API channel (plus any custom channels
+    // the user added themselves).
+    const retainedChannels = allChannels.filter((channel) => channel.id !== "default");
+    const nextChannels = retainedChannels.some((channel) => channel.id === SUB2API_CHANNEL_ID)
+        ? retainedChannels.map((channel) => (channel.id === SUB2API_CHANNEL_ID ? nextChannel : channel))
+        : [...retainedChannels, nextChannel];
 
     try {
         await updateChannels(nextChannels);
@@ -139,6 +144,9 @@ async function handleConfigure(data: BridgeMessage) {
         return;
     }
     if (controller.signal.aborted || generation !== configureGeneration) return;
+    useConfigStore.setState({
+        configSelection: { tab: "builtin:channels", channelId: SUB2API_CHANNEL_ID, groupId: nextGroup.id },
+    });
     postToParent({
         type: "sub2api:configured",
         keyId: data.keyId,

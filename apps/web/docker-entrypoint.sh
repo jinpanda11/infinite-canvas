@@ -14,7 +14,7 @@ sanitize_id() {
 GA4_ID=$(sanitize_id "${ANALYTICS_GA4_ID:-}")
 BAIDU_ID=$(sanitize_id "${ANALYTICS_BAIDU_ID:-}")
 # Sub2API parent origin allowed to configure this canvas via postMessage.
-SUB2API_PARENT_ORIGIN=$(printf '%s' "${SUB2API_PARENT_ORIGIN:-https://xiaoqie.xyz}" | tr -d '"\\\r\n')
+SUB2API_PARENT_ORIGIN=$(printf '%s' "${SUB2API_PARENT_ORIGIN:-}" | tr -d '"\\\r\n')
 
 cat > /usr/share/nginx/html/config.js <<EOF
 window.__RUNTIME_CONFIG__ = {
